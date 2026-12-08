@@ -1,0 +1,1 @@
+{"name": "Touring MG", "short_name": "Touring MG", "start_url": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#15171c", "icons": [{"src": "logos/app-icon-180.png", "sizes": "180x180", "type": "image/png"}], "scope": "./", "id": "./", "lang": "es"}
