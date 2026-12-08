@@ -256,7 +256,8 @@ function persistUi(){persist()}
 
 /* ---------- render ---------- */
 const app=$('#app');
-function render(){document.documentElement.lang=curLang();$('#setbtn').textContent=t('settings');$('#sharebtn').textContent=t('share');$('#sharebtn').hidden=crewMode&&crewMode()&&!state.shows.length;
+function render(){const n0=document.querySelector('nav.tabs');const sl=n0?n0.scrollLeft:0;render0();const n=document.querySelector('nav.tabs');if(n){n.scrollLeft=sl;const on=n.querySelector('.on');if(on&&(on.offsetLeft<n.scrollLeft||on.offsetLeft+on.offsetWidth>n.scrollLeft+n.clientWidth))n.scrollLeft=Math.max(0,on.offsetLeft-16)}}
+function render0(){document.documentElement.lang=curLang();$('#setbtn').textContent=t('settings');$('#sharebtn').textContent=t('share');$('#sharebtn').hidden=crewMode&&crewMode()&&!state.shows.length;
 const v=state.ui.view||'show';const s=sel();
 if(v==='settings'){app.innerHTML=`<div class="wrap"><div class="pad">${settingsView()}</div></div>`;return}
 if(crewMode()){app.innerHTML=`<div class="wrap"><div class="pad">${crewView()}</div></div>`;return}
@@ -325,7 +326,7 @@ const fmtDur=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 function setlistText(s){const L=[`${s.artist||''} — ${s.city||''} · ${fmtDay(s.date,true)}`,t('setlist').toUpperCase(),''];let n=0,enc=false;(s.setlist||[]).forEach(x=>{if(x.encore==='yes'&&!enc){enc=true;L.push('','— '+t('encore').toUpperCase()+' —')}n++;L.push(`${n}. ${x.title}${x.key?' ('+x.key+')':''}${x.dur?'  '+x.dur:''}${x.notes?'  · '+x.notes:''}`)});const tot=(s.setlist||[]).reduce((a,x)=>a+durS(x.dur),0);if(tot)L.push('',t('totalTime')+': '+fmtDur(tot));return L.join('\n')}
 function setlistTab(s){const sl=s.setlist||[];const tot=sl.reduce((a,x)=>a+durS(x.dur),0);let enc=false,n=0;
 return `<div class="sec"><h2>${t('setlist')}</h2><div class="row" style="gap:6px">${sl.length?`<button class="btn g sm" data-a="slcopy">${t('copyText')}</button>`:''}<button class="btn sm" data-a="addsong">+ ${t('addSong')}</button></div></div>${sl.length?`<div class="mut">${esc(t('songsN')(sl.length))}${tot?' · '+esc(t('totalTime'))+': <b>'+fmtDur(tot)+'</b>':''}</div>`:''}`+(sl.length?`<table class="stack"><tbody>${sl.map((x,i)=>{let h='';if(x.encore==='yes'&&!enc){enc=true;h=`<tr><td colspan="4"><span class="pill">${esc(t('encore'))}</span></td></tr>`}n++;return h+`<tr><td class="num" style="width:2.5em">${n}</td><td class="click" data-a="editsong" data-id="${esc(x.id)}"><b>${esc(x.title)}</b>${x.key?` <span class="mut">(${esc(x.key)})</span>`:''}${x.notes?`<div class="mut">${esc(x.notes)}</div>`:''}</td><td class="num">${esc(x.dur||'')}</td><td style="white-space:nowrap"><button class="btn g sm" data-a="slup" data-id="${esc(x.id)}" ${i?'':'disabled'}>↑</button><button class="btn g sm" data-a="sldn" data-id="${esc(x.id)}" ${i<sl.length-1?'':'disabled'}>↓</button></td></tr>`}).join('')}</tbody></table><p class="note">${esc(t('setlistNote'))}</p>`:`<div class="empty">${t('noItems')}</div>`)}
-const APP_V='2026.12.08-7';
+const APP_V='2026.12.08-8';
 const DEF_GROUPS=['MGMT','Artista','Banda','Técnica','Producción','Bailarines'];
 const crewGroups=()=>{const g=(state.settings.groups&&state.settings.groups.length)?state.settings.groups:DEF_GROUPS;return g};
 const groupOrder=(list)=>{const gs=crewGroups();const out=[];gs.forEach(g=>{const ms=list.filter(m=>(m.group||'')===g);if(ms.length)out.push([g,ms])});const rest=list.filter(m=>!gs.includes(m.group||''));if(rest.length)out.push([t('noGroup'),rest]);return out};
