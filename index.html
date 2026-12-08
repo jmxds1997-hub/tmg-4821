@@ -538,7 +538,7 @@ FBA.getRedirectResult().catch(()=>{});
 FBA.onAuthStateChanged(u=>{FBUSER=u||null;if(fbUnsub){fbUnsub();fbUnsub=null}col=null;ready=false;
 if(u){col=fs.collection('users/'+u.uid+'/docs');status();const timer=setTimeout(()=>{online=false;status()},10000);
 fbUnsub=col.onSnapshot({includeMetadataChanges:true},snap=>{applyRemote(snap);if(!snap.metadata.fromCache){clearTimeout(timer);online=true;ready=true;kick()}},err=>{clearTimeout(timer);col=null;status()})}
-status();if(state.ui.view==='settings'&&sheet.hidden)render()})}catch(e){fbErr=String(e&&e.message||e);if(state.ui.view==='settings'&&sheet.hidden)render()}}
+status();if(state.ui.view==='settings'&&sheet.hidden)render()})}catch(e){fbErr=e&&e.message?e.message:(navigator.onLine?'':'Sin conexión. ')+'Revisa tu internet y vuelve a abrir la app.';if(state.ui.view==='settings'&&sheet.hidden)render()}}
 let fbErr='';
 function fbBlock(){if(!HOSTED||!FB_CONFIG)return '';const e=esc;
 if(!FBA)return `<div class="sec"><h2>${t('syncT')}</h2></div><p class="note">${e(fbErr?t('fbFail')+' '+fbErr:t('loading'))}</p>`;
