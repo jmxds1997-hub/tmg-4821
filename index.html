@@ -529,7 +529,7 @@ $('#setbtn').onclick=()=>{state.ui.view='settings';persistUi();render();scrollTo
 matchMedia('(min-width:900px)').addEventListener('change',render);
 
 /* ---------- sync on the self-hosted version: Firebase (Google / email login, private per user) ---------- */
-const FB_CONFIG=null;
+const FB_CONFIG={apiKey:"AIzaSyCD0DcKcmYalI5-bjUY7QDiMMCiZQ5jokk",authDomain:"touring-mg.firebaseapp.com",projectId:"touring-mg",storageBucket:"touring-mg.firebasestorage.app",messagingSenderId:"1086128972568",appId:"1:1086128972568:web:3ce1d1b3264596805bf46d"};
 let FBA=null,FBUSER=null,fbUnsub=null;
 const loadJs=u=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=u;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
 async function initFb(){try{const v='https://www.gstatic.com/firebasejs/10.14.1/';await loadJs(v+'firebase-app-compat.js');await loadJs(v+'firebase-auth-compat.js');await loadJs(v+'firebase-firestore-compat.js');
