@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /users/{uid}/{doc=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /users/{uid}/docs/{d} {
+      allow read: if request.auth != null && request.auth.token.email_verified == true && (
+        (resource.data.editors is list && request.auth.token.email.lower() in resource.data.editors)
+        || (resource.data.slEditors is list && request.auth.token.email.lower() in resource.data.slEditors));
+      allow update: if request.auth != null && request.auth.token.email_verified == true
+        && resource.data.editors is list && request.auth.token.email.lower() in resource.data.editors
+        && request.resource.data.editors == resource.data.editors
+        && request.resource.data.get('slEditors', null) == resource.data.get('slEditors', null);
+      allow update: if request.auth != null && request.auth.token.email_verified == true
+        && resource.data.slEditors is list && request.auth.token.email.lower() in resource.data.slEditors
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['data', 'updatedAt'])
+        && request.resource.data.data.diff(resource.data.data).affectedKeys().hasOnly(['setlist', 'setlistConf', 'updatedAt', 'updatedBy']);
+    }
+    match /users/{uid}/rfiles/{show}/{rest=**} {
+      allow read, write: if request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in get(/databases/$(db)/documents/users/$(uid)/docs/$('show_' + show)).data.editors;
+    }
+    match /invites/{email}/items/{id} {
+      allow read: if request.auth != null && (
+        (request.auth.token.email_verified == true && request.auth.token.email.lower() == email)
+        || resource.data.owner == request.auth.uid);
+      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid
+        && id.matches(request.auth.uid + '_.*');
+      allow update, delete: if request.auth != null && resource.data.owner == request.auth.uid;
+    }
+    match /shares/{email}/items/{id} {
+      allow read: if request.auth != null && (
+        (request.auth.token.email_verified == true && request.auth.token.email.lower() == email)
+        || resource.data.owner == request.auth.uid);
+      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid
+        && id.matches(request.auth.uid + '_.*');
+      allow update: if request.auth != null && resource.data.owner == request.auth.uid
+        && request.resource.data.owner == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.owner == request.auth.uid;
+    }
+    match /setlists/{id} {
+      allow read: if request.auth != null && (id.matches(request.auth.uid + '_.*')
+        || (request.auth.token.email_verified == true && (
+          request.auth.token.email.lower() in resource.data.crew
+          || request.auth.token.email.lower() in resource.data.eds)));
+      allow create, update: if request.auth != null && id.matches(request.auth.uid + '_.*')
+        && request.resource.data.owner == request.auth.uid;
+      allow update: if request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in resource.data.eds
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['songs', 'by', 'at']);
+    }
+    match /qa/{owner}/shows/{show}/q/{qid} {
+      allow read: if request.auth != null && request.auth.uid == owner;
+      allow read: if request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in resource.data.parts;
+      allow read: if request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in get(/databases/$(db)/documents/users/$(owner)/docs/$('show_' + show)).data.editors;
+      allow create: if request.auth != null && request.auth.token.email_verified == true
+        && request.resource.data.from == request.auth.token.email.lower()
+        && request.resource.data.parts is list && request.resource.data.parts.size() == 2
+        && request.resource.data.parts[0] == request.auth.token.email.lower()
+        && request.resource.data.msgs.size() == 1
+        && request.resource.data.msgs[0].by == request.auth.token.email.lower()
+        && (request.auth.uid == owner
+          || exists(/databases/$(db)/documents/shares/$(request.auth.token.email.lower())/items/$(owner + '_' + show))
+          || request.auth.token.email.lower() in get(/databases/$(db)/documents/users/$(owner)/docs/$('show_' + show)).data.editors);
+      allow update: if request.auth != null && request.auth.token.email_verified == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['msgs', 'lastAt', 'lastBy'])
+        && request.resource.data.msgs.size() == resource.data.msgs.size() + 1
+        && request.resource.data.msgs[0:resource.data.msgs.size()] == resource.data.msgs
+        && request.resource.data.msgs[resource.data.msgs.size()].by == request.auth.token.email.lower()
+        && request.resource.data.lastBy == request.auth.token.email.lower()
+        && (request.auth.uid == owner
+          || request.auth.token.email.lower() in resource.data.parts
+          || request.auth.token.email.lower() in get(/databases/$(db)/documents/users/$(owner)/docs/$('show_' + show)).data.editors);
+      allow delete: if request.auth != null && (request.auth.uid == owner
+        || (request.auth.token.email_verified == true && resource.data.from == request.auth.token.email.lower()));
+    }
+    match /requests/{owner}/shows/{show}/guests/{em} {
+      allow read: if request.auth != null && (request.auth.uid == owner
+        || (request.auth.token.email_verified == true && request.auth.token.email.lower() == em));
+      allow write: if request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == em
+        && get(/databases/$(db)/documents/shares/$(em)/items/$(owner + '_' + show)).data.guestsOk == true;
+    }
+  }
+}
