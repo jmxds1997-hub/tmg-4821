@@ -149,7 +149,7 @@ food:'Comida',guest:'Invitado',plus:'Acompañantes (+)',requestedBy:'Solicitado 
 tour:'Gira',city:'Ciudad',country:'País',address:'Dirección del venue',capacity:'Aforo',lang:'Idioma',currency:'Moneda',useDefault:'Igual que ajustes',showStatus:'Estado del show',tentative:'Tentativo',cancelled:'Cancelado',
 copySheet:'Copiar day sheet',copied:'Copiado. Pégalo en WhatsApp o email.',copyFail:'No se pudo copiar',editShow:'Editar datos',delShow:'Eliminar show',sure:'Toca de nuevo para confirmar',
 defLang:'Idioma por defecto',defCur:'Moneda por defecto',yourName:'Tu nombre',crew:'Crew',crewNote:'Más adelante podrás invitar al crew a ver el itinerario. Por ahora puedes registrar quiénes son.',
-backup:'Copia de seguridad',exportJ:'Copiar datos (JSON)',importJ:'Importar datos',importF:'Importar archivo de respaldo',importPh:'Pega aquí un JSON exportado',importOk:'Datos importados',importBad:'Ese texto no es un respaldo válido',dl:'Descargar respaldo',
+backup:'Copia de seguridad',exportJ:'Copiar datos (JSON)',importJ:'Importar datos',syncT:'Sincronizar dispositivos',fbWhy:'Inicia sesión para ver los mismos datos en el computador y el iPhone. Funciona sin internet y sincroniza al volver la conexión.',fbGoogle:'Entrar con Google',fbEmailT:'O entrar con correo y contraseña',fbPass:'Contraseña',fbIn:'Entrar',fbNew:'Crear cuenta',fbOut:'Cerrar sesión',fbAs:'Conectado como',fbOn:'Tus datos se sincronizan entre dispositivos.',fbBad:'Correo o contraseña incorrectos',fbWeak:'La contraseña debe tener al menos 6 caracteres',fbUsed:'Ese correo ya tiene cuenta: usa Entrar',fbFail:'No se pudo cargar la sincronización.',importF:'Importar archivo de respaldo',importPh:'Pega aquí un JSON exportado',importOk:'Datos importados',importBad:'Ese texto no es un respaldo válido',dl:'Descargar respaldo',
 synced:'Sincronizado',local:'Guardado en este dispositivo',offline:'Sin conexión: se sincroniza al volver',syncing:'Sincronizando…',
 noShows:'Aún no tienes shows. Crea el primero.',noItems:'Nada todavía.',sample:'Ejemplo cargado: los datos marcados “por confirmar” son marcadores, no información real.',
 totalGuests:'Total con acompañantes',fullName:'Nombre completo',idNum:'No. identificación',glPdf:'Lista PDF',glXls:'Lista Excel',companions:'Acompañantes',people:'Personas',glTitle:'Lista de invitados',dlNA:'Descarga no disponible aquí',in:'en',tasksDone:(a,b)=>`${a} de ${b} tareas`,keyContacts:'Contactos clave',seedTour:'Por definir'},
@@ -168,7 +168,7 @@ food:'Food',guest:'Guest',plus:'Plus-ones',requestedBy:'Requested by',approved:'
 tour:'Tour',city:'City',country:'Country',address:'Venue address',capacity:'Capacity',lang:'Language',currency:'Currency',useDefault:'Same as settings',showStatus:'Show status',tentative:'Tentative',cancelled:'Cancelled',
 copySheet:'Copy day sheet',copied:'Copied. Paste it into WhatsApp or email.',copyFail:'Could not copy',editShow:'Edit details',delShow:'Delete show',sure:'Tap again to confirm',
 defLang:'Default language',defCur:'Default currency',yourName:'Your name',crew:'Crew',crewNote:'Later you will be able to invite the crew to view the itinerary. For now you can list who they are.',
-backup:'Backup',exportJ:'Copy data (JSON)',importJ:'Import data',importF:'Import backup file',importPh:'Paste an exported JSON here',importOk:'Data imported',importBad:'That text is not a valid backup',dl:'Download backup',
+backup:'Backup',exportJ:'Copy data (JSON)',importJ:'Import data',syncT:'Sync devices',fbWhy:'Sign in to see the same data on your computer and iPhone. Works offline and syncs when back online.',fbGoogle:'Sign in with Google',fbEmailT:'Or use email and password',fbPass:'Password',fbIn:'Sign in',fbNew:'Create account',fbOut:'Sign out',fbAs:'Signed in as',fbOn:'Your data syncs across devices.',fbBad:'Wrong email or password',fbWeak:'Password must be at least 6 characters',fbUsed:'That email already has an account: use Sign in',fbFail:'Could not load sync.',importF:'Import backup file',importPh:'Paste an exported JSON here',importOk:'Data imported',importBad:'That text is not a valid backup',dl:'Download backup',
 synced:'Synced',local:'Saved on this device',offline:'Offline: will sync when back',syncing:'Syncing…',
 noShows:'No shows yet. Create the first one.',noItems:'Nothing yet.',sample:'Sample loaded: items marked “TBC” are placeholders, not real information.',
 totalGuests:'Total incl. plus-ones',fullName:'Full name',idNum:'ID number',glPdf:'List PDF',glXls:'List Excel',companions:'Plus-ones',people:'People',glTitle:'Guest list',dlNA:'Download not available here',in:'in',tasksDone:(a,b)=>`${a} of ${b} tasks`,keyContacts:'Key contacts',seedTour:'TBD'}};
@@ -366,7 +366,7 @@ function settingsView(){const S=state.settings;return `<div class="hero"><div cl
 <label class="f">${t('yourName')}<input name="name" value="${esc(S.name)}" autocomplete="name"></label><button class="btn">${t('save')}</button></form>
 <div class="sec"><h2>${t('crew')}</h2><button class="btn sm" data-a="addcrew">+ ${t('add')}</button></div><p class="note">${t('crewNote')}</p>
 ${S.crew.length?S.crew.map(c=>`<button class="card" data-a="editcrew" data-id="${esc(c.id)}"><b>${esc(c.name)}</b> <span class="mut">${esc([c.role,c.phone,c.email].filter(Boolean).join(' · '))}</span></button>`).join(''):`<div class="empty">${t('noItems')}</div>`}
-<div class="sec"><h2>${t('backup')}</h2></div><div class="row"><button class="btn g sm" data-a="export">${t('exportJ')}</button><button class="btn g sm" data-a="dl" id="dlbtn" hidden>${t('dl')}</button></div>
+${fbBlock()}<div class="sec"><h2>${t('backup')}</h2></div><div class="row"><button class="btn g sm" data-a="export">${t('exportJ')}</button><button class="btn g sm" data-a="dl" id="dlbtn" hidden>${t('dl')}</button></div>
 <label class="f" style="margin-top:12px">${t('importJ')}<textarea id="imp" placeholder="${esc(t('importPh'))}"></textarea></label><div class="row"><button class="btn g sm" data-a="import">${t('importJ')}</button><label class="btn sm" style="cursor:pointer">${t('importF')}<input type="file" id="impfile" accept=".json,application/json,text/plain" hidden></label></div>
 <div style="margin-top:24px"><button class="btn" data-a="back">← ${t('shows')}</button></div>`}
 
@@ -520,6 +520,7 @@ case 'glxls':guestXlsx(s);break;
 case 'addcrew':case 'editcrew':crud(()=>state.settings.crew,id,t('crew'),F.crew(),{name:'',role:'',phone:'',email:''},null);break;
 case 'export':copyText(JSON.stringify({app:'hoja-de-ruta',v:1,settings:state.settings,shows:state.shows},null,1));break;
 case 'dl':dlBackup();break;
+case 'fbgoogle':case 'fbin':case 'fbnew':case 'fbout':fbAct(a);break;
 case 'import':{try{const j=JSON.parse($('#imp').value);if(!j||!Array.isArray(j.shows))throw 0;j.shows.forEach(x=>{const i=state.shows.findIndex(y=>y.id===x.id);x.updatedAt=now();if(i>=0)state.shows[i]=x;else state.shows.push(x);dirty.add('show_'+x.id)});if(j.settings){state.settings=Object.assign(state.settings,j.settings);touch(null)}persist();kick();toast(t('importOk'));render()}catch(err){toast(t('importBad'))}break}
 }});
 document.addEventListener('submit',e=>{if(e.target.id!=='setf')return;e.preventDefault();const o=Object.fromEntries(new FormData(e.target));Object.assign(state.settings,o);touch(null);state.ui.view='show';render()});
@@ -527,6 +528,29 @@ $('#home').onclick=()=>{state.ui.view='list';persistUi();render();scrollTo(0,0)}
 $('#setbtn').onclick=()=>{state.ui.view='settings';persistUi();render();scrollTo(0,0)};
 matchMedia('(min-width:900px)').addEventListener('change',render);
 
+/* ---------- sync on the self-hosted version: Firebase (Google / email login, private per user) ---------- */
+const FB_CONFIG=null;
+let FBA=null,FBUSER=null,fbUnsub=null;
+const loadJs=u=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=u;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+async function initFb(){try{const v='https://www.gstatic.com/firebasejs/10.14.1/';await loadJs(v+'firebase-app-compat.js');await loadJs(v+'firebase-auth-compat.js');await loadJs(v+'firebase-firestore-compat.js');
+firebase.initializeApp(FB_CONFIG);FBA=firebase.auth();const fs=firebase.firestore();try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
+FBA.getRedirectResult().catch(()=>{});
+FBA.onAuthStateChanged(u=>{FBUSER=u||null;if(fbUnsub){fbUnsub();fbUnsub=null}col=null;ready=false;
+if(u){col=fs.collection('users/'+u.uid+'/docs');status();const timer=setTimeout(()=>{online=false;status()},10000);
+fbUnsub=col.onSnapshot({includeMetadataChanges:true},snap=>{applyRemote(snap);if(!snap.metadata.fromCache){clearTimeout(timer);online=true;ready=true;kick()}},err=>{clearTimeout(timer);col=null;status()})}
+status();if(state.ui.view==='settings'&&sheet.hidden)render()})}catch(e){fbErr=String(e&&e.message||e);if(state.ui.view==='settings'&&sheet.hidden)render()}}
+let fbErr='';
+function fbBlock(){if(!HOSTED||!FB_CONFIG)return '';const e=esc;
+if(!FBA)return `<div class="sec"><h2>${t('syncT')}</h2></div><p class="note">${e(fbErr?t('fbFail')+' '+fbErr:t('loading'))}</p>`;
+if(FBUSER)return `<div class="sec"><h2>${t('syncT')}</h2></div><p class="note">${e(t('fbAs'))} <b>${e(FBUSER.email||FBUSER.displayName||'')}</b>. ${e(t('fbOn'))}</p><button class="btn g sm" data-a="fbout">${t('fbOut')}</button>`;
+return `<div class="sec"><h2>${t('syncT')}</h2></div><p class="note">${e(t('fbWhy'))}</p><div class="row"><button class="btn sm" data-a="fbgoogle">${t('fbGoogle')}</button></div>
+<details style="margin-top:10px"><summary class="mut">${t('fbEmailT')}</summary><label class="f">Email<input id="fbem" type="email" autocomplete="username"></label><label class="f">${t('fbPass')}<input id="fbpw" type="password" autocomplete="current-password"></label><div class="row"><button class="btn sm" data-a="fbin">${t('fbIn')}</button><button class="btn g sm" data-a="fbnew">${t('fbNew')}</button></div></details>${fbErr?`<p class="note" style="color:var(--bad,#c33)">${e(fbErr)}</p>`:''}`}
+async function fbAct(a){if(!FBA)return;fbErr='';try{
+if(a==='fbgoogle'){const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});try{await FBA.signInWithPopup(pr)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))await FBA.signInWithRedirect(pr);else throw e}}
+else if(a==='fbin')await FBA.signInWithEmailAndPassword($('#fbem').value.trim(),$('#fbpw').value);
+else if(a==='fbnew')await FBA.createUserWithEmailAndPassword($('#fbem').value.trim(),$('#fbpw').value);
+else if(a==='fbout'){await flush();await FBA.signOut()}}catch(e){const c=e&&e.code||'';fbErr=c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'':c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'?t('fbBad'):c==='auth/weak-password'?t('fbWeak'):c==='auth/email-already-in-use'?t('fbUsed'):(e&&e.message||String(e))}
+if(sheet.hidden)render()}
 /* ---------- sync (claude.ai db, per-user private) ---------- */
 let col=null,ready=false,busy=false,online=navigator.onLine;
 function syncLabel(x){$('#sync').textContent=x}
@@ -546,7 +570,7 @@ else if((b.updatedAt||0)>(loc.updatedAt||0)){const sd=JSON.parse(JSON.stringify(
 if(!snap.metadata.fromCache){state.shows.forEach(s=>{if(!seen.has('show_'+s.id))dirty.add('show_'+s.id)});if(!seen.has('settings'))dirty.add('settings');Object.keys(state.tomb).forEach(id=>{if(!seen.has('show_'+id))dirty.add('show_'+id)})}
 if(!state.shows.find(s=>s.id===state.ui.sel))state.ui.sel=state.shows[0]?.id;
 persist();if(changed&&sheet.hidden)render();}
-async function initSync(){try{if(typeof claude==='undefined'||!claude.use)return;const db=await claude.use('db');const user=await claude.use('user');if(!db||!user)return;const id=await user.id();if(!id)return;
+async function initSync(){try{if(typeof claude==='undefined'||!claude.use){if(HOSTED&&FB_CONFIG)initFb();return}const db=await claude.use('db');const user=await claude.use('user');if(!db||!user)return;const id=await user.id();if(!id)return;
 col=db.collection('data/users/'+id);status();const timer=setTimeout(()=>{online=false;status()},10000);
 col.onSnapshot(snap=>{applyRemote(snap);if(!snap.metadata.fromCache){clearTimeout(timer);online=true;ready=true;kick()}},err=>{clearTimeout(timer);col=null;status()})}catch(e){}}
 const IDB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{try{const r=indexedDB.open('tmg-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))},
