@@ -50,33 +50,6 @@ service cloud.firestore {
         && request.auth.token.email.lower() in resource.data.eds
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['songs', 'by', 'at']);
     }
-    match /qa/{owner}/shows/{show}/q/{qid} {
-      allow read: if request.auth != null && request.auth.uid == owner;
-      allow read: if request.auth != null && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() in resource.data.parts;
-      allow read: if request.auth != null && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() in get(/databases/$(db)/documents/users/$(owner)/docs/$('show_' + show)).data.editors;
-      allow create: if request.auth != null && request.auth.token.email_verified == true
-        && request.resource.data.from == request.auth.token.email.lower()
-        && request.resource.data.parts is list && request.resource.data.parts.size() == 2
-        && request.resource.data.parts[0] == request.auth.token.email.lower()
-        && request.resource.data.msgs.size() == 1
-        && request.resource.data.msgs[0].by == request.auth.token.email.lower()
-        && (request.auth.uid == owner
-          || exists(/databases/$(db)/documents/shares/$(request.auth.token.email.lower())/items/$(owner + '_' + show))
-          || request.auth.token.email.lower() in get(/databases/$(db)/documents/users/$(owner)/docs/$('show_' + show)).data.editors);
-      allow update: if request.auth != null && request.auth.token.email_verified == true
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['msgs', 'lastAt', 'lastBy'])
-        && request.resource.data.msgs.size() == resource.data.msgs.size() + 1
-        && request.resource.data.msgs[0:resource.data.msgs.size()] == resource.data.msgs
-        && request.resource.data.msgs[resource.data.msgs.size()].by == request.auth.token.email.lower()
-        && request.resource.data.lastBy == request.auth.token.email.lower()
-        && (request.auth.uid == owner
-          || request.auth.token.email.lower() in resource.data.parts
-          || request.auth.token.email.lower() in get(/databases/$(db)/documents/users/$(owner)/docs/$('show_' + show)).data.editors);
-      allow delete: if request.auth != null && (request.auth.uid == owner
-        || (request.auth.token.email_verified == true && resource.data.from == request.auth.token.email.lower()));
-    }
     match /requests/{owner}/shows/{show}/guests/{em} {
       allow read: if request.auth != null && (request.auth.uid == owner
         || (request.auth.token.email_verified == true && request.auth.token.email.lower() == em));
