@@ -575,8 +575,8 @@ map[id]=now_;localStorage.setItem('tm.shares',JSON.stringify(map));if(sheet.hidd
 const shareSt={};
 let crewShares=(()=>{try{return JSON.parse(localStorage.getItem('tm.crew')||'[]')}catch(e){return[]}})();
 function listenShares(u){if(shareUnsub){shareUnsub();shareUnsub=null}if(!u){return}if(!u.emailVerified)return;
-shareUnsub=FBFS.collection('shares/'+lc(u.email)+'/items').onSnapshot(sn=>{crewShares=sn.docs.map(d=>d.data()).sort((a,b)=>(a.show.date<b.show.date?-1:1));localStorage.setItem('tm.crew',JSON.stringify(crewShares));if(sheet.hidden)render()},()=>{})}
-function crewMode(){return HOSTED&&(state.ui.view==='crew'||(!state.shows.length&&state.ui.view!=='settings'&&(crewShares.length||(FBUSER&&!FBUSER.emailVerified))))}
+shareUnsub=FBFS.collection('shares/'+lc(u.email)+'/items').onSnapshot(sn=>{crewShares=sn.docs.map(d=>d.data()).sort((a,b)=>(a.show.date<b.show.date?-1:1));localStorage.setItem('tm.crew',JSON.stringify(crewShares));if(crewShares.length&&!state.shows.length&&state.ui.view==='settings'&&!window.__crewJump){window.__crewJump=1;state.ui.view='crew'}if(sheet.hidden)render()},()=>{})}
+function crewMode(){return HOSTED&&(state.ui.view==='crew'||(!state.shows.length&&state.ui.view!=='settings'&&(crewShares.length||FBUSER)))}
 function crewView(){const e=esc;let o=`<div class="sec" style="margin-top:0"><h2>${t('sharedT')}</h2>${state.shows.length?`<button class="btn g sm" data-a="list">${t('myShows')}</button>`:''}</div><p class="note">${t('readOnly')}</p>`;
 if(FBUSER&&!FBUSER.emailVerified)o+=`<div class="card"><p>${e(t('verifyT'))}</p><div class="row"><button class="btn sm" data-a="fbverify">${t('verifySend')}</button><button class="btn g sm" data-a="fbreload">${t('verifyDone')}</button></div></div>`;
 else if(!crewShares.length)o+=`<div class="empty">${e(t('crewNoShare'))}</div>`;
